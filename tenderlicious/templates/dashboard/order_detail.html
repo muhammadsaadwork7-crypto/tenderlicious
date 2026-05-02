@@ -1,0 +1,24 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Order Detail - Tenderlicious{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <h2>Order #{{ order.order_number }}</h2>
+    <p><strong>Customer:</strong> {{ order.user.get_full_name|default:order.user.username }}</p>
+    <p><strong>Total:</strong> ${{ order.total_amount|floatformat:2 }}</p>
+    <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+    <p><strong>Placed:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+
+    <h4>Items</h4>
+    <ul>
+        {% for item in order.items.all %}
+            <li>{{ item.quantity }} x {{ item.menu_item.name }} - ${{ item.price|floatformat:2 }}</li>
+        {% empty %}
+            <li>No items</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'orders-management' %}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

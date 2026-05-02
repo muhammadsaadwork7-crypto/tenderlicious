@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tenderlicious - Admin Dashboard{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #26a65b;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            color: white;
+            overflow-y: auto;
+            padding-top: 20px;
+        }
+        
+        .sidebar .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .sidebar .logo h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar .logo p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            margin: 0;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: white;
+        }
+        
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        
+        .navbar-top {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-left: 250px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-top .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .navbar-top .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .navbar-top .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .navbar-top .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+        }
+        
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .table-responsive {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .table {
+            margin: 0;
+        }
+        
+        .table thead th {
+            background: #f8f9fa;
+            border: none;
+            color: var(--dark);
+            font-weight: 600;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+        }
+        
+        .table tbody td {
+            padding: 15px;
+            border-color: #f0f0f0;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-confirmed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-preparing {
+            background: #cfe2ff;
+            color: #084298;
+        }
+        
+        .status-delivered {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .status-cancelled {
+            background: #f8d7da;
+            color: #842029;
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+        }
+        
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 8px;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+            margin-bottom: 20px;
+        }
+        
+        body.guest-app .main-content {
+            margin-left: 0 !important;
+            padding: 24px clamp(16px, 4vw, 32px);
+            max-width: 1400px;
+            margin-inline: auto;
+        }
+        
+        .public-header {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 12px clamp(16px, 4vw, 28px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        
+        .public-header .nav-links a {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 16px;
+        }
+        
+        .public-header .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .logo p {
+                display: none;
+            }
+            
+            .sidebar-menu a span {
+                display: none;
+            }
+            
+            .main-content,
+            .navbar-top {
+                margin-left: 70px;
+            }
+            
+            body.guest-app .main-content {
+                margin-left: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="{% if not user.is_authenticated %}guest-app{% endif %}">
+{% if user.is_authenticated %}
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <h2><i class="fas fa-utensils"></i> Tenderlicious</h2>
+            <p>Admin Panel</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'dashboard' %}">
+                    <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'users-management' %}">
+                    <i class="fas fa-users"></i> <span>Users</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'menu-management' %}">
+                    <i class="fas fa-utensils"></i> <span>Menu</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'menu-cards' %}">
+                    <i class="fas fa-images"></i> <span>Menu Cards</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'orders-management' %}">
+                    <i class="fas fa-shopping-cart"></i> <span>Orders</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'reservations-management' %}">
+                    <i class="fas fa-calendar"></i> <span>Reservations</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'payments-management' %}">
+                    <i class="fas fa-credit-card"></i> <span>Payments</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'delivery-management' %}">
+                    <i class="fas fa-truck"></i> <span>Delivery</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Top Navigation -->
+    <div class="navbar-top">
+        <div style="font-size: 20px; font-weight: 600; color: var(--dark);">Welcome, {{ user.username }}!</div>
+        <div class="user-info">
+            <div>
+                <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div style="font-size: 12px; color: #999;">Administrator</div>
+            </div>
+            <a href="{% url 'logout' %}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+{% else %}
+    <header class="public-header">
+        <a href="{% url 'home' %}" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--dark); font-weight: 700; font-size: 1.1rem;">
+            <i class="fas fa-utensils" style="color: var(--primary);"></i>
+            Tenderlicious
+        </a>
+        <nav class="nav-links d-none d-md-block">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'menu-cards' %}">Menu</a>
+            <a href="{% url 'login' %}">Staff login</a>
+        </nav>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm d-md-none">Login</a>
+    </header>
+{% endif %}
+
+    {% if messages %}
+        {% if user.is_authenticated %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" style="margin: 0 30px 20px 280px;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% else %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" style="margin: 16px clamp(16px, 5vw, 48px); max-width: 1200px; margin-inline: auto;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+    
+    {% block content %}
+    {% endblock %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</body>
+</html>

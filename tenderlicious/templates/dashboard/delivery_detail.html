@@ -1,0 +1,17 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Delivery Detail - Tenderlicious{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <h2>Delivery for Order #{{ delivery.order.order_number }}</h2>
+    <p><strong>Partner:</strong> {% if delivery.delivery_partner %}{{ delivery.delivery_partner.user.get_full_name }}{% else %}Not assigned{% endif %}</p>
+    <p><strong>Status:</strong> {{ delivery.get_status_display }}</p>
+    <p><strong>Pickup:</strong> {{ delivery.pickup_time|date:"M d, Y H:i"|default:"—" }}</p>
+    <p><strong>ETA:</strong> {{ delivery.estimated_arrival|date:"M d, Y H:i"|default:"—" }}</p>
+
+    <p>This page is a simple tracker placeholder. Integrate live GPS or maps as needed.</p>
+
+    <a href="{% url 'delivery-management' %}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

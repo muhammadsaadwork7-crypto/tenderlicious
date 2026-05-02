@@ -1,0 +1,85 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Add Menu Item - Tenderlicious{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <h1 style="font-size: 28px; font-weight: 700; color: var(--dark); margin-bottom: 30px;">
+            <i class="fas fa-plus"></i> Add Menu Item
+        </h1>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <div class="table-section">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category *</label>
+                    <select class="form-control" id="category" name="category" required>
+                        <option value="">-- Select Category --</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if item_obj and item_obj.category.id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="name" class="form-label">Item Name *</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ item_obj.name|default:'' }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="4">{{ item_obj.description|default:'' }}</textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="price" class="form-label">Price ($) *</label>
+                        <input type="number" step="0.01" class="form-control" id="price" name="price" value="{{ item_obj.price|default:'' }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="preparation_time" class="form-label">Preparation Time (min) *</label>
+                        <input type="number" class="form-control" id="preparation_time" name="preparation_time" value="{{ item_obj.preparation_time|default:'' }}" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="item_type" class="form-label">Type *</label>
+                    <select class="form-control" id="item_type" name="item_type" required>
+                        <option value="">-- Select Type --</option>
+                        <option value="veg" {% if item_obj.item_type == 'veg' %}selected{% endif %}>Vegetarian</option>
+                        <option value="non_veg" {% if item_obj.item_type == 'non_veg' %}selected{% endif %}>Non-Vegetarian</option>
+                        <option value="vegan" {% if item_obj.item_type == 'vegan' %}selected{% endif %}>Vegan</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="image" class="form-label">Item Image *</label>
+                    <input type="file" class="form-control" id="image" name="image" accept="image/*" {% if not editing %}required{% endif %}>
+                    {% if item_obj and item_obj.image %}
+                        <div style="margin-top:8px; font-size:13px; color:#666;">Current: {{ item_obj.image }}</div>
+                    {% endif %}
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="fas fa-check"></i> {% if editing %}Update Item{% else %}Add Item{% endif %}
+                    </button>
+                    <a href="{% url 'menu-management' %}" class="btn btn-secondary" style="flex: 1; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

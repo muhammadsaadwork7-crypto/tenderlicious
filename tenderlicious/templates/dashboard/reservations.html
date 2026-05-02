@@ -1,0 +1,96 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Reservations Management - Tenderlicious{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <h1 style="font-size: 28px; font-weight: 700; color: var(--dark); margin-bottom: 30px;">Table Reservations</h1>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-cards" style="margin-bottom: 30px;">
+        <div class="stat-card">
+            <div class="stat-icon" style="color: #667eea;"><i class="fas fa-calendar"></i></div>
+            <div class="stat-number">{{ total_reservations }}</div>
+            <div class="stat-label">Total Reservations</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="color: #f39c12;"><i class="fas fa-hourglass-end"></i></div>
+            <div class="stat-number">{{ pending_reservations }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="color: #1abc9c;"><i class="fas fa-check"></i></div>
+            <div class="stat-number">{{ confirmed_reservations }}</div>
+            <div class="stat-label">Confirmed</div>
+        </div>
+    </div>
+    
+    <!-- Reservations Table -->
+    <div class="table-section">
+        <div class="table-title">All Reservations</div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Table</th>
+                        <th>Guests</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                    <tr>
+                        <td><strong>{{ reservation.user.get_full_name|default:reservation.user.username }}</strong></td>
+                        <td>
+                            {% if reservation.table %}
+                                Table {{ reservation.table.table_number }}
+                            {% else %}
+                                <span style="color: #999;">Not Assigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ reservation.number_of_guests }}</td>
+                        <td>{{ reservation.reservation_date|date:"M d, Y" }}</td>
+                        <td>{{ reservation.reservation_time|time:"H:i" }}</td>
+                        <td>
+                            <span class="status-badge status-{{ reservation.status|lower }}">
+                                {{ reservation.get_status_display }}
+                            </span>
+                        </td>
+                        <td style="display:flex; gap:8px;">
+                            <a href="{% url 'edit-reservation' reservation.id %}" class="btn btn-sm" style="background: #0d6efd; color: white; border: none; padding: 5px 10px; border-radius: 5px; text-decoration:none; display:inline-flex; align-items:center;">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form method="POST" action="{% url 'delete-reservation' reservation.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm" style="background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:5px;">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No reservations found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+        <div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Previous</a>
+            {% endif %}
+            <div style="margin: 0 8px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

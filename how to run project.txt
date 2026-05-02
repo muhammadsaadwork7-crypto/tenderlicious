@@ -1,0 +1,38 @@
+Final steps to run Tenderlicious (Django)
+1. Open PowerShell and go to the project
+cd "d:\Coding and Developement\PROJECTS\tenderlicious\tenderlicious\Django\tenderlicious"
+This folder must contain manage.py.
+
+2. Create a virtual environment (first time only)
+py -3 -m venv .venv-local
+.\.venv-local\Scripts\Activate.ps1
+If activation fails (execution policy), you can skip activation and prefix commands with:
+
+.\.venv-local\Scripts\python.exe
+.\.venv-local\Scripts\pip.exe
+
+3. Install dependencies (first time or after cloning)
+pip install -r requirements.txt
+
+4. Apply database migrations
+python manage.py migrate
+Data is stored in db.sqlite3 in this same folder (created/updated by migrate).
+
+5. (Optional) Seed demo admin user
+python create_sample_data.py
+Typical README credentials after that: username admin, password admin123 (change for anything real).
+
+6. Start the dev server
+python manage.py runserver
+Default: http://127.0.0.1:8000/
+
+Other ports if 8000 is busy:
+
+python manage.py runserver 8001
+
+7. What to open
+Page	              URL
+Landing            http://127.0.0.1:8000/
+Public menu        http://127.0.0.1:8000/menu/cards/
+Staff login        http://127.0.0.1:8000/login/
+Stop the server with Ctrl+C.

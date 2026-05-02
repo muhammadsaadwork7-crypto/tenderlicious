@@ -1,0 +1,59 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Edit Reservation - Tenderlicious{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div style="max-width:700px; margin:0 auto;">
+        <h2>Edit Reservation</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Reservation Date</label>
+                <input type="date" name="reservation_date" class="form-control" value="{{ reservation.reservation_date }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Reservation Time</label>
+                <input type="time" name="reservation_time" class="form-control" value="{{ reservation.reservation_time }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Number of Guests</label>
+                <input type="number" name="number_of_guests" class="form-control" value="{{ reservation.number_of_guests }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Table</label>
+                <select name="table" class="form-control">
+                    <option value="">-- Keep current --</option>
+                    {% for table in tables %}
+                        <option value="{{ table.id }}" {% if reservation.table and reservation.table.id == table.id %}selected{% endif %}>Table {{ table.table_number }} ({{ table.capacity }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-control">
+                    {% for key,label in reservation.RESERVATION_STATUS %}
+                        <option value="{{ key }}" {% if reservation.status == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Special Requests</label>
+                <textarea name="special_requests" class="form-control" rows="3">{{ reservation.special_requests }}</textarea>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary" type="submit">Save Changes</button>
+                <a href="{% url 'reservations-management' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
